@@ -1,0 +1,32 @@
+steps:
+  - name: Checkout Repository
+    uses: actions/checkout@v4
+
+  - name: Configurar Senha do Usuário
+    run: |
+      echo "runner:${{ github.event.inputs.access_password }}" 
+      sudo usermod -aG sudo runner
+
+  - name: Instalar Servidor de Área de Trabalho
+    run: |
+      sudo apt update
+      sudo apt install -y xfce4 xfce4-goodies tightvncserver
+
+  - name: Instalar Ngrok
+    uses: ngrok/...@v1
+    with:
+      auth-token: ${{ secrets.NGROK_AUTHTOKEN }}
+
+  - name: Iniciar Servidor VNC
+    run: |
+      vncserver :1 -geometry 1280x720 -depth 24 &
+      echo "VNC iniciado na porta 5901"
+
+  - name: Expor VNC via Ngrok (TCP)
+    run: |
+      ngrok tcp 5901 &
+
+  - name: Manter a Máquina Ativa
+    run: |
+      echo "PC Virtual pronto! Use um cliente VNC"
+      sleep infinity
